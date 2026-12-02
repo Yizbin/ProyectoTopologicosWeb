@@ -55,7 +55,9 @@ Las rutas usan hash para funcionar también con los archivos empaquetados de Cap
 
 ## Organización
 
-- `src/App.tsx`: pantallas y navegación de la demostración.
+- `src/App.tsx`: rutas y estado compartido de la demostración.
+- `src/pages/`: cada pantalla en su propio archivo (acceso, registro, inicio, escáner, catálogo, espacio, reserva, reservaciones, detalle y perfil).
+- `src/components/`: presentación compartida, tarjetas, estados vacíos y estructura de navegación.
 - `src/demo.ts`: espacios, reservas y tipos locales de presentación.
 - `src/styles.css`: identidad visual y diseño móvil con áreas seguras.
 - `capacitor.config.ts`: configuración de empaquetado; `webDir` apunta a `dist`.
