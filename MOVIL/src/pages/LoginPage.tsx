@@ -1,15 +1,32 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { arrowForwardOutline, personOutline } from "ionicons/icons";
 import { Icon } from "../components/Icon";
 import { Heading } from "../components/Heading";
-import { Notice } from "../components/Notice";
-
-export function LoginPage({ onEnter }: { onEnter: () => void }) {
-  function submit(event: FormEvent<HTMLFormElement>) {
+interface LoginPageProps {
+  onEnter: (email: string, password: string) => Promise<void>;
+  notice: string;
+}
+export function LoginPage({ onEnter, notice }: LoginPageProps) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onEnter();
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      await onEnter(
+        String(data.get("email")).trim(),
+        String(data.get("password")),
+      );
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "No se pudo iniciar sesión.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
-
   return (
     <div className="auth-page">
       <div className="auth-art">
@@ -20,39 +37,44 @@ export function LoginPage({ onEnter }: { onEnter: () => void }) {
         title="Qué bueno verte."
         subtitle="Actualiza tus datos y tu foto de perfil en Casa Norte."
       />
-      <form onSubmit={submit} className="stack">
+      {notice && (
+        <p role="status" className="notice">
+          {notice}
+        </p>
+      )}
+      <form onSubmit={submit} className="stack" aria-busy={busy}>
         <label>
           Correo electrónico
           <input
+            name="email"
             type="email"
             autoComplete="email"
             placeholder="tu@correo.com"
             required
+            disabled={busy}
           />
         </label>
         <label>
           Contraseña
           <input
+            name="password"
             type="password"
             autoComplete="current-password"
             placeholder="Escribe tu contraseña"
             required
+            disabled={busy}
           />
         </label>
-        <button className="button" type="submit">
-          Iniciar sesión <Icon icon={arrowForwardOutline} />
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="button" type="submit" disabled={busy}>
+          {busy ? "Iniciando sesión…" : "Iniciar sesión"}{" "}
+          <Icon icon={arrowForwardOutline} />
         </button>
       </form>
-      <div className="divider">
-        <span>o explora el diseño</span>
-      </div>
-      <button className="button secondary" onClick={onEnter}>
-        Entrar a la demostración
-      </button>
-      <Notice>
-        Acceso simulado a una cuenta de cliente. No ingreses credenciales
-        reales: no se envían ni guardan.
-      </Notice>
     </div>
   );
 }

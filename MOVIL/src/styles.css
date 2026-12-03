@@ -229,7 +229,7 @@ main {
   background: #e9ecdf;
 }
 
-.button+.button {
+.button + .button {
   margin-top: 12px;
 }
 
@@ -239,7 +239,7 @@ main {
   gap: 18px;
 }
 
-.stack>.button+.button {
+.stack > .button + .button {
   margin-top: 0;
 }
 
@@ -395,7 +395,7 @@ input::placeholder {
   margin: 0;
 }
 
-.profile-data div+div {
+.profile-data div + div {
   border-top: 1px solid #dce0d4;
   margin-top: 16px;
   padding-top: 16px;
@@ -474,11 +474,11 @@ input::placeholder {
   margin: 24px 0 12px;
 }
 
-.camera-content>p {
+.camera-content > p {
   font-size: 13px;
 }
 
-.camera-content>.button:last-child {
+.camera-content > .button:last-child {
   margin-top: 18px;
 }
 
@@ -556,7 +556,6 @@ input::placeholder {
 }
 
 @media (max-width: 360px) {
-
   main,
   .camera-content {
     padding-left: 18px;
@@ -578,4 +577,16 @@ input::placeholder {
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+.edit-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.edit-fields > .button + .button {
+  margin-top: 0;
 }

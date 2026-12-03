@@ -11,11 +11,12 @@ import { PhotoCaptureModal } from "../components/PhotoCaptureModal";
 
 interface EditProfilePageProps {
   profile: ClientProfile;
-  onSave: (profile: ClientProfile) => void;
+  onSave: (profile: ClientProfile) => Promise<void>;
 }
 
 export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
   const [draft, setDraft] = useState<ClientProfile>({ ...profile });
+  const [saving, setSaving] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [error, setError] = useState("");
@@ -28,11 +29,12 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
     draft.photoUrl !== profile.photoUrl;
 
   function cancel() {
+    if (saving) return;
     if (changed) setDiscardOpen(true);
     else navigate("/perfil");
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = draft.name.trim();
     const email = draft.email.trim();
@@ -47,7 +49,20 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
       setError("Escribe un teléfono válido con al menos 10 dígitos.");
       return;
     }
-    onSave({ ...draft, name, email, phone });
+    setSaving(true);
+    setError("");
+    setErrorField(null);
+    try {
+      await onSave({ ...draft, name, email, phone });
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo guardar el perfil.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -59,106 +74,114 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
         title="Editar mi perfil"
         subtitle="Actualiza tus datos y dale tu toque personal."
       />
-      <form className="stack" onSubmit={submit}>
-        <section className="photo-editor" aria-label="Foto de perfil">
-          <ProfileAvatar name={draft.name} photoUrl={draft.photoUrl} />
-          <button
-            className="button secondary"
-            type="button"
-            onClick={() => setCameraOpen(true)}
-          >
-            <Icon icon={cameraOutline} />{" "}
-            {draft.photoUrl ? "Volver a tomar foto" : "Tomar foto de perfil"}
-          </button>
-          {draft.photoUrl && (
+      <form className="stack" onSubmit={submit} aria-busy={saving}>
+        <fieldset disabled={saving} className="edit-fields">
+          <section className="photo-editor" aria-label="Foto de perfil">
+            <ProfileAvatar name={draft.name} photoUrl={draft.photoUrl} />
             <button
-              className="text-button"
+              className="button secondary"
               type="button"
-              onClick={() =>
-                setDraft((current) => ({ ...current, photoUrl: null }))
-              }
+              onClick={() => setCameraOpen(true)}
             >
-              Quitar foto
+              <Icon icon={cameraOutline} />{" "}
+              {draft.photoUrl ? "Volver a tomar foto" : "Tomar foto de perfil"}
             </button>
+            {draft.photoUrl && (
+              <button
+                className="text-button"
+                type="button"
+                onClick={() =>
+                  setDraft((current) => ({ ...current, photoUrl: null }))
+                }
+              >
+                Quitar foto
+              </button>
+            )}
+            <p>La foto se enviará al guardar los cambios.</p>
+          </section>
+          <label>
+            Nombre completo
+            <input
+              name="name"
+              aria-describedby={
+                error && errorField === "name" ? "profile-error" : undefined
+              }
+              aria-invalid={
+                (Boolean(error) && errorField === "name") || undefined
+              }
+              autoComplete="name"
+              required
+              maxLength={80}
+              value={draft.name}
+              onChange={(event) => {
+                setError("");
+                setDraft((current) => ({
+                  ...current,
+                  name: event.target.value,
+                }));
+              }}
+            />
+          </label>
+          <label>
+            Correo electrónico
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              value={draft.email}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  email: event.target.value,
+                }))
+              }
+            />
+          </label>
+          <label>
+            Teléfono
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              required
+              maxLength={25}
+              value={draft.phone}
+              aria-describedby={
+                error && errorField === "phone" ? "profile-error" : undefined
+              }
+              aria-invalid={
+                (Boolean(error) && errorField === "phone") || undefined
+              }
+              onChange={(event) => {
+                setError("");
+                setDraft((current) => ({
+                  ...current,
+                  phone: event.target.value,
+                }));
+              }}
+            />
+          </label>
+          {error && (
+            <p id="profile-error" className="form-error" role="alert">
+              {error}
+            </p>
           )}
-          <p>
-            La cámara está simulada. La foto se aplica al guardar los cambios.
-          </p>
-        </section>
-        <label>
-          Nombre completo
-          <input
-            name="name"
-            aria-describedby={
-              error && errorField === "name" ? "profile-error" : undefined
-            }
-            aria-invalid={
-              (Boolean(error) && errorField === "name") || undefined
-            }
-            autoComplete="name"
-            required
-            maxLength={80}
-            value={draft.name}
-            onChange={(event) => {
-              setError("");
-              setDraft((current) => ({ ...current, name: event.target.value }));
-            }}
-          />
-        </label>
-        <label>
-          Correo electrónico
-          <input
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            maxLength={254}
-            value={draft.email}
-            onChange={(event) =>
-              setDraft((current) => ({ ...current, email: event.target.value }))
-            }
-          />
-        </label>
-        <label>
-          Teléfono
-          <input
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            inputMode="tel"
-            required
-            maxLength={25}
-            value={draft.phone}
-            aria-describedby={
-              error && errorField === "phone" ? "profile-error" : undefined
-            }
-            aria-invalid={
-              (Boolean(error) && errorField === "phone") || undefined
-            }
-            onChange={(event) => {
-              setError("");
-              setDraft((current) => ({
-                ...current,
-                phone: event.target.value,
-              }));
-            }}
-          />
-        </label>
-        {error && (
-          <p id="profile-error" className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button className="button" type="submit" disabled={!changed}>
-          Guardar cambios
-        </button>
-        <button className="button secondary" type="button" onClick={cancel}>
-          Cancelar
-        </button>
+          <button
+            className="button"
+            type="submit"
+            disabled={!changed || saving}
+          >
+            {saving ? "Guardando…" : "Guardar cambios"}
+          </button>
+          <button className="button secondary" type="button" onClick={cancel}>
+            Cancelar
+          </button>
+        </fieldset>
       </form>
-      <Notice>
-        Esta edición es de ejemplo. No modifica datos en el servidor.
-      </Notice>
+      <Notice>Los datos y la foto se guardan en tu cuenta al confirmar.</Notice>
       <PhotoCaptureModal
         isOpen={cameraOpen}
         onClose={() => setCameraOpen(false)}

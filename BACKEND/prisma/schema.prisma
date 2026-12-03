@@ -48,6 +48,9 @@ model Usuario {
   fechaCreacion      DateTime      @default(now())
   fechaActualizacion DateTime      @updatedAt
 
+  fotoPerfilUrl      String? @db.Text
+  fotoPerfilPublicId String?
+
   reservaciones      Reservacion[]
 
   @@map("usuarios")

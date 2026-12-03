@@ -104,3 +104,14 @@ Desde **`FRONTEND-ADMIN/`**:
 - npm run build
 - npx ng test --watch=false
 
+
+## Perfil móvil y fotos en Cloudinary
+
+La app `MOVIL/` usa el mismo servicio y la misma base de datos. Configuración y recorrido completos en [MOVIL/README.md](MOVIL/README.md).
+
+- Agregar a `BACKEND/.env` las variables `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` indicadas en `.env.example`. Solo se usan en el servidor.
+- Aplicar la migración `20261203220000_agregar_foto_perfil` con `npx prisma migrate deploy` y ejecutar `npx prisma generate` desde `BACKEND/` antes de iniciar esta versión. Revisar las migraciones pendientes de la base de destino.
+- Configurar `MOVIL/.env` desde su ejemplo con `VITE_API_BASE_URL`. Conservar los orígenes web existentes al agregar el origen móvil a CORS.
+- Nuevas rutas exclusivas de CLIENTE: `GET /perfil`, `PATCH /perfil`, `PUT /perfil/foto` (multipart, campo `foto`) y `DELETE /perfil/foto`.
+- Las rutas administrativas, `/auth/login` y `/auth/perfil` mantienen sus contratos. La app móvil obtiene datos actuales desde `/perfil`, no desde los campos de presentación incluidos en el JWT.
+- Las fotos se alojan en Cloudinary; MySQL guarda una URL y un identificador opcionales. Sin las credenciales de Cloudinary, el resto del backend puede iniciar y funcionar; la carga de fotos informa que el servicio no está configurado.

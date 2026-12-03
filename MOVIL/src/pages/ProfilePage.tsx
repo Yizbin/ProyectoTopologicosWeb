@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { logOutOutline, createOutline, cameraOutline } from "ionicons/icons";
 import { useLocation } from "react-router-dom";
 import type { ClientProfile } from "../types/profile";
@@ -10,9 +11,31 @@ import { ProfileAvatar } from "../components/ProfileAvatar";
 interface ProfilePageProps {
   profile: ClientProfile;
   onLogout: () => void;
+  onRefresh: () => Promise<void>;
 }
 
-export function ProfilePage({ profile, onLogout }: ProfilePageProps) {
+export function ProfilePage({
+  profile,
+  onLogout,
+  onRefresh,
+}: ProfilePageProps) {
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+  async function refresh() {
+    setRefreshing(true);
+    setError("");
+    try {
+      await onRefresh();
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo actualizar el perfil.",
+      );
+    } finally {
+      setRefreshing(false);
+    }
+  }
   const location = useLocation();
   const saved = location.state?.profileSaved === true;
 
@@ -21,7 +44,7 @@ export function ProfilePage({ profile, onLogout }: ProfilePageProps) {
       <Heading title="Mi perfil" subtitle="Tu información, siempre al día." />
       {saved && (
         <div className="success-notice" role="status">
-          Cambios guardados en la demostración.
+          Cambios guardados en tu perfil.
         </div>
       )}
       <section className="profile-card">
@@ -30,7 +53,7 @@ export function ProfilePage({ profile, onLogout }: ProfilePageProps) {
         <span className="client-badge">Cliente Casa Norte</span>
         <p>
           {profile.photoUrl
-            ? "Foto de ejemplo"
+            ? "Tu foto de perfil"
             : "Aún no tienes una foto de perfil"}
         </p>
       </section>
@@ -56,16 +79,26 @@ export function ProfilePage({ profile, onLogout }: ProfilePageProps) {
       </ButtonLink>
       <div className="photo-hint">
         <Icon icon={cameraOutline} />
-        <p>
-          Desde la edición podrás probar cómo tomar y cambiar tu foto de perfil.
-        </p>
+        <p>Desde la edición puedes tomar y cambiar tu foto de perfil.</p>
       </div>
       <button className="button secondary" onClick={onLogout}>
-        <Icon icon={logOutOutline} /> Salir de la demostración
+        <Icon icon={logOutOutline} /> Cerrar sesión
       </button>
+      <button
+        className="button secondary"
+        disabled={refreshing}
+        onClick={refresh}
+      >
+        {refreshing ? "Actualizando…" : "Actualizar perfil"}
+      </button>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       <Notice>
-        Datos ficticios en memoria. Se reinician al recargar o salir; no se
-        actualiza una cuenta real.
+        Tu sesión se conserva durante esta pestaña. Usa Cerrar sesión cuando
+        termines.
       </Notice>
     </>
   );

@@ -1,5 +1,6 @@
 import './config/load-env.js';
 import { obtenerObserveConfig } from './config/observe.config.js';
+import { PerfilModule } from './perfil/perfil.module.js';
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
@@ -24,8 +25,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ReservacionesModule,
     PagosModule,
     DashboardModule,
+    PerfilModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {} 
+export class AppModule {}
