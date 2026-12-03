@@ -1,12 +1,12 @@
-# Casa Norte · Móvil
+# Casa Norte · Perfil móvil
 
-Interfaz móvil en React + TypeScript + Ionic, con configuración base de Capacitor para Android. Conserva el verde, crema, tipografía y marca CN del portal web.
+Interfaz en React + TypeScript + Ionic, con configuración base de Capacitor para Android. El alcance móvil es consultar y editar el perfil del cliente, incluyendo una foto tomada con la cámara. Conserva la identidad visual del portal de Casa Norte.
 
 ## Estado de este avance
 
-Todas las pantallas usan datos de ejemplo en memoria. No hay llamadas al backend, autenticación real, cobros, consulta real de disponibilidad ni acceso a la cámara. Recargar o salir reinicia los datos. No ingreses credenciales reales: el acceso y registro solo simulan la navegación.
+Solo se implementan pantallas y datos ficticios en memoria. El acceso es simulado: no ingresar credenciales reales. No hay llamadas al backend, persistencia, cámara real ni permisos nativos. La captura utiliza una ilustración local identificada como foto de ejemplo. Recargar o salir reinicia los datos.
 
-## Ejecutar
+## Ejecutar y verificar
 
 Requisitos: Node.js 22.12 o superior y npm.
 
@@ -16,55 +16,46 @@ npm ci
 npm run dev
 ```
 
-Abrir http://localhost:5174. El backend no necesita estar activo. Para ver el diseño como teléfono, usar las herramientas de dispositivo del navegador. En otra máquina de la misma red se puede abrir la IP de la computadora con el puerto 5174, si el firewall lo permite.
+Abrir http://localhost:5174 y pulsar **Entrar a la demostración**. No se necesita ejecutar el backend.
 
 ```powershell
 npm run typecheck
 npm run build
-npm run preview
 ```
+
+## Pantallas y organización
+
+- `src/pages/LoginPage.tsx`: acceso simulado a la cuenta del cliente (`#/login`).
+- `src/pages/ProfilePage.tsx`: consulta de datos, foto y salida (`#/perfil`).
+- `src/pages/EditProfilePage.tsx`: edición de nombre, correo, teléfono y foto (`#/perfil/editar`).
+- `src/components/PhotoCaptureModal.tsx`: captura simulada, vista previa, repetir, aceptar y cancelar; estados de permiso denegado y cámara no disponible.
+- `src/components/ProfileAvatar.tsx`: foto o iniciales si no hay imagen.
+- `src/components/`: estructura de la aplicación y presentación compartida.
+- `src/types/profile.ts`: contrato de presentación del perfil.
+- `src/demo.ts`: perfil inicial y referencia a la imagen ficticia local.
+- `public/images/perfil-demo.svg`: ilustración de ejemplo para la captura simulada.
+- `src/App.tsx`: rutas, acceso y estado compartido en memoria.
+- `src/styles.css`: diseño móvil y áreas seguras.
 
 ## Recorrido de revisión
 
-1. Entrar mediante “Entrar a la demostración”, o completar los formularios de acceso/registro con datos ficticios.
-2. En Inicio, abrir Escanear. La vista no activa la cámara.
-3. Abrir “Probar estados de la maqueta” para simular QR válido, permiso denegado, cámara no disponible o QR inválido. El QR válido lleva directamente a la selección de personas y tiempo, con precio visible, omitiendo el catálogo y el detalle del espacio. La selección manual siempre está disponible como alternativa.
-4. Elegir un espacio, consultar su detalle, elegir fecha, duración, personas y horario.
-5. Revisar el resumen y crear una reserva de ejemplo. Consultarla en Mis reservas.
-6. Cancelarla desde su detalle y verla en Historial. La cancelación pide confirmación.
-7. Consultar Mi cuenta y salir de la demostración.
+1. Entrar a la demostración y consultar el perfil ficticio.
+2. Abrir **Editar mi perfil**, cambiar los datos y comprobar las validaciones de nombre, correo y teléfono.
+3. Pulsar **Tomar foto de perfil** y **Simular captura**. Revisar la imagen, volver a tomarla o aceptarla.
+4. Cancelar la captura conserva la foto anterior. Aceptarla solo cambia el borrador; **Guardar cambios** aplica datos y foto al perfil de la demostración.
+5. Quitar la foto muestra las iniciales. Cancelar la edición con cambios pide confirmación para descartarlos.
+6. En la captura, abrir **Probar estados de la cámara**. Probar permiso denegado y cámara no disponible; cerrar permite seguir editando sin cambiar la foto.
+7. Salir o recargar reinicia el perfil de ejemplo.
 
-También se pueden revisar búsquedas sin resultados y Mis reservas sin próximas visitas cancelando las reservas activas de ejemplo.
+## Siguiente avance
 
-## Pantallas y rutas
+Conectar el acceso y la edición al mismo backend y base de datos del proyecto, acordar los campos editables y agregar soporte para guardar la foto. Integrar posteriormente `@capacitor/camera`, permisos, manejo de cancelación y fallos. Ese plugin aún no está instalado.
 
-Las rutas usan hash para funcionar también con los archivos empaquetados de Capacitor.
+La validación de esta interfaz es ilustrativa; las reglas y permisos definitivos deben validarse en el servidor. No se generan ni gestionan credenciales desde el mock.
 
-| Ruta | Pantalla |
-| --- | --- |
-| `#/login` | Acceso y entrada a demostración |
-| `#/registro` | Registro de ejemplo |
-| `#/inicio` | Inicio y próxima visita |
-| `#/escanear` | Escáner y estados alternativos |
-| `#/espacios` | Selección manual, búsqueda y filtros |
-| `#/espacios/:id` | Detalle del espacio |
-| `#/espacios/:id/reservar` | Horarios y resumen previo |
-| `#/reservas` | Próximas reservas e historial |
-| `#/reservas/:id` | Resultado, detalle y cancelación simulada |
-| `#/perfil` | Cuenta y salida |
+## Android
 
-## Organización
-
-- `src/App.tsx`: rutas y estado compartido de la demostración.
-- `src/pages/`: cada pantalla en su propio archivo (acceso, registro, inicio, escáner, catálogo, espacio, reserva, reservaciones, detalle y perfil).
-- `src/components/`: presentación compartida, tarjetas, estados vacíos y estructura de navegación.
-- `src/demo.ts`: espacios, reservas y tipos locales de presentación.
-- `src/styles.css`: identidad visual y diseño móvil con áreas seguras.
-- `capacitor.config.ts`: configuración de empaquetado; `webDir` apunta a `dist`.
-
-## Android: siguiente etapa
-
-Esta entrega no incluye un proyecto Android generado ni un APK probado. Para preparar el contenedor más adelante, instalar Android Studio y los requisitos de la versión de Capacitor resuelta en `package-lock.json`, y ejecutar:
+Esta entrega tiene configuración base de Capacitor (`webDir: dist`); no incluye proyecto Android generado ni APK probado. En la etapa de integración, con Android Studio y los requisitos de la versión de Capacitor instalada:
 
 ```powershell
 npm run android:add
@@ -72,13 +63,4 @@ npm run android:sync
 npm run android:open
 ```
 
-`android:add` se ejecuta una sola vez. Compilar el APK desde Android Studio. No agregar llaves, archivos de firma ni contraseñas al repositorio.
-
-## Conexión pendiente
-
-- Sustituir datos y acciones locales por los endpoints existentes de NestJS.
-- Reutilizar los contratos y manejo de errores de la API, adaptando almacenamiento de sesión para móvil.
-- Configurar una URL de API accesible desde el teléfono.
-- Integrar lector QR, permisos y errores nativos con las pantallas ya preparadas.
-- Dejar disponibilidad, montos y reglas de reserva como autoridad del backend. Las opciones del prototipo son ilustrativas.
-- Validar en un Android real y recopilar evidencias.
+`android:add` se ejecuta una sola vez. No publicar archivos de firma, llaves ni contraseñas. La comprobación en un teléfono real queda pendiente para esa etapa.

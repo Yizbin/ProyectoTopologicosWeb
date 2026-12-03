@@ -4,7 +4,7 @@ export function Brand() {
       <span className="brand-mark">CN</span>
       <span>
         <strong>Casa Norte</strong>
-        <small>ESPACIOS Y RESERVAS</small>
+        <small>PERFIL DEL CLIENTE</small>
       </span>
     </div>
   );

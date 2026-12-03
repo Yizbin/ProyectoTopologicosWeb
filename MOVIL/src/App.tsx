@@ -1,109 +1,71 @@
-import { AppLayout } from "./components/AppLayout";
 import { useState } from "react";
 import { IonApp } from "@ionic/react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { initialBookings, type Booking } from "./demo";
+import { AppLayout } from "./components/AppLayout";
+import { initialProfile } from "./demo";
+import type { ClientProfile } from "./types/profile";
 import { LoginPage } from "./pages/LoginPage";
-import { RegisterPage } from "./pages/RegisterPage";
-import { HomePage } from "./pages/HomePage";
-import { ScannerPage } from "./pages/ScannerPage";
-import { CatalogPage } from "./pages/CatalogPage";
-import { SpaceDetailPage } from "./pages/SpaceDetailPage";
-import { ReservePage } from "./pages/ReservePage";
-import { BookingsPage } from "./pages/BookingsPage";
-import { BookingDetailPage } from "./pages/BookingDetailPage";
 import { ProfilePage } from "./pages/ProfilePage";
+import { EditProfilePage } from "./pages/EditProfilePage";
 
 export function App() {
   const [signedIn, setSignedIn] = useState(false);
-  const [name, setName] = useState("Andrea");
-  const [bookings, setBookings] = useState<Booking[]>(initialBookings);
+  const [profile, setProfile] = useState<ClientProfile>(initialProfile);
   const navigate = useNavigate();
-  function enter(value: string) {
-    setName(value.trim() || "Andrea");
+
+  function enter() {
     setSignedIn(true);
-    navigate("/inicio", { replace: true });
+    navigate("/perfil", { replace: true });
   }
+
   function logout() {
     setSignedIn(false);
-    setBookings(initialBookings);
+    setProfile(initialProfile);
     navigate("/login", { replace: true });
   }
+
+  function saveProfile(updatedProfile: ClientProfile) {
+    setProfile(updatedProfile);
+    navigate("/perfil", { replace: true, state: { profileSaved: true } });
+  }
+
   return (
     <IonApp>
-      <AppLayout signedIn={signedIn}>
+      <AppLayout>
         <Routes>
           <Route
             path="/login"
             element={
               signedIn ? (
-                <Navigate to="/inicio" replace />
+                <Navigate to="/perfil" replace />
               ) : (
                 <LoginPage onEnter={enter} />
               )
             }
           />
           <Route
-            path="/registro"
+            path="/perfil"
             element={
               signedIn ? (
-                <Navigate to="/inicio" replace />
-              ) : (
-                <RegisterPage onEnter={enter} />
-              )
-            }
-          />
-          <Route
-            path="/*"
-            element={
-              signedIn ? (
-                <Routes>
-                  <Route
-                    path="inicio"
-                    element={<HomePage name={name} bookings={bookings} />}
-                  />
-                  <Route path="escanear" element={<ScannerPage />} />
-                  <Route path="espacios" element={<CatalogPage />} />
-                  <Route path="espacios/:id" element={<SpaceDetailPage />} />
-                  <Route
-                    path="espacios/:id/reservar"
-                    element={
-                      <ReservePage
-                        onCreate={(b) =>
-                          setBookings((current) => [b, ...current])
-                        }
-                      />
-                    }
-                  />
-                  <Route
-                    path="reservas"
-                    element={<BookingsPage bookings={bookings} />}
-                  />
-                  <Route
-                    path="reservas/:id"
-                    element={
-                      <BookingDetailPage
-                        bookings={bookings}
-                        onCancel={(id) =>
-                          setBookings((current) =>
-                            current.map((b) =>
-                              b.id === id ? { ...b, status: "Cancelada" } : b,
-                            ),
-                          )
-                        }
-                      />
-                    }
-                  />
-                  <Route
-                    path="perfil"
-                    element={<ProfilePage name={name} onLogout={logout} />}
-                  />
-                  <Route path="*" element={<Navigate to="/inicio" replace />} />
-                </Routes>
+                <ProfilePage profile={profile} onLogout={logout} />
               ) : (
                 <Navigate to="/login" replace />
               )
             }
+          />
+          <Route
+            path="/perfil/editar"
+            element={
+              signedIn ? (
+                <EditProfilePage profile={profile} onSave={saveProfile} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="*"
+            element={<Navigate to={signedIn ? "/perfil" : "/login"} replace />}
           />
         </Routes>
       </AppLayout>

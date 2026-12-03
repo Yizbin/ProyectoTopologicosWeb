@@ -1,24 +1,24 @@
-import { type FormEvent } from "react";
-import { arrowForwardOutline, leafOutline } from "ionicons/icons";
-import { Link } from "react-router-dom";
+import type { FormEvent } from "react";
+import { arrowForwardOutline, personOutline } from "ionicons/icons";
 import { Icon } from "../components/Icon";
 import { Heading } from "../components/Heading";
 import { Notice } from "../components/Notice";
 
-export function LoginPage({ onEnter }: { onEnter: (name: string) => void }) {
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    onEnter("Andrea");
+export function LoginPage({ onEnter }: { onEnter: () => void }) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onEnter();
   }
+
   return (
     <div className="auth-page">
       <div className="auth-art">
-        <Icon icon={leafOutline} />
-        <span>Un lugar para tus ideas.</span>
+        <Icon icon={personOutline} />
+        <span>Tu perfil, a tu manera.</span>
       </div>
       <Heading
         title="Qué bueno verte."
-        subtitle="Tu próximo espacio está a unos pasos."
+        subtitle="Actualiza tus datos y tu foto de perfil en Casa Norte."
       />
       <form onSubmit={submit} className="stack">
         <label>
@@ -46,14 +46,12 @@ export function LoginPage({ onEnter }: { onEnter: (name: string) => void }) {
       <div className="divider">
         <span>o explora el diseño</span>
       </div>
-      <button className="button secondary" onClick={() => onEnter("Andrea")}>
+      <button className="button secondary" onClick={onEnter}>
         Entrar a la demostración
       </button>
-      <p className="auth-footer">
-        ¿Aún no tienes cuenta? <Link to="/registro">Regístrate</Link>
-      </p>
       <Notice>
-        Acceso simulado. No se envían ni guardan tus credenciales.
+        Acceso simulado a una cuenta de cliente. No ingreses credenciales
+        reales: no se envían ni guardan.
       </Notice>
     </div>
   );
