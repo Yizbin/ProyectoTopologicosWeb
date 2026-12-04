@@ -14,6 +14,7 @@ import {
   ConfirmModalComponent,
   DomainErrorAlertComponent,
   StatusBadgeComponent,
+  UserAvatarComponent,
 } from '../../../../shared/components';
 import { EspaciosAdminService } from '../../../espacios/services/espacios-admin.service';
 import { ReservacionesAdminService } from '../../../reservaciones/services/reservaciones-admin.service';
@@ -44,6 +45,7 @@ function toIsoDateKey(value: string | Date): string {
     ConfirmModalComponent,
     DomainErrorAlertComponent,
     StatusBadgeComponent,
+    UserAvatarComponent,
   ],
   templateUrl: './usuario-detail-page.component.html',
 })

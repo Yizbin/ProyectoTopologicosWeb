@@ -127,8 +127,16 @@
               @for (usr of res.items; track usr.id) {
                 <tr class="transition-colors hover:bg-stone-50/70" [class.opacity-70]="!estaActivo(usr)">
                   <td class="px-4 py-3.5 font-semibold text-stone-900">
-                    <a [routerLink]="['/usuarios', usr.id]" class="hover:text-[#526e5c] hover:underline">
-                      {{ usr.nombre }}
+                    <a
+                      [routerLink]="['/usuarios', usr.id]"
+                      class="inline-flex items-center gap-2.5 hover:text-[#526e5c] hover:underline"
+                    >
+                      <app-user-avatar
+                        [nombre]="usr.nombre"
+                        [fotoPerfilUrl]="usr.fotoPerfilUrl"
+                        size="sm"
+                      />
+                      <span>{{ usr.nombre }}</span>
                     </a>
                   </td>
                   <td class="px-4 py-3.5 text-stone-700">

@@ -13,6 +13,7 @@ export interface Usuario {
   correo: string;
   telefono: string;
   rol: RolUsuario;
+  fotoPerfilUrl?: string | null;
 }
 
 export interface Espacio {
@@ -134,7 +135,10 @@ export interface ApiError {
   statusCode?: number;
 }
 
-export type UsuarioAutenticado = Pick<Usuario, 'id' | 'nombre' | 'correo' | 'rol'>;
+export type UsuarioAutenticado = Pick<
+  Usuario,
+  'id' | 'nombre' | 'correo' | 'rol' | 'fotoPerfilUrl'
+>;
 export interface LoginRequest {
   correo: string;
   contrasena: string;

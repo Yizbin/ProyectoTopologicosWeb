@@ -24,9 +24,13 @@ export interface UsuarioPublico {
   telefono: string;
   rol: RolUsuario;
   activo: boolean;
+  fotoPerfilUrl?: string | null;
 }
 
-export type UsuarioAutenticado = Pick<UsuarioPublico, 'id' | 'nombre' | 'correo' | 'rol'>;
+export type UsuarioAutenticado = Pick<
+  UsuarioPublico,
+  'id' | 'nombre' | 'correo' | 'rol' | 'fotoPerfilUrl'
+>;
 
 export interface CrearUsuarioRequest {
   nombre: string;

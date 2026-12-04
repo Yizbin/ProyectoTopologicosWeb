@@ -7,6 +7,11 @@ import { Usuario, RolUsuario } from '../dominio/entidades/usuario.entity.js';
 
 const SALT_ROUNDS = 10;
 
+export type UsuarioConFoto = Usuario & { fotoPerfilUrl: string | null };
+export type UsuarioPublico = Omit<Usuario, 'contrasena'> & {
+  fotoPerfilUrl: string | null;
+};
+
 type UsuarioRow = {
   id: string;
   nombre: string;
@@ -15,17 +20,21 @@ type UsuarioRow = {
   contrasena: string;
   rol: string;
   activo?: boolean | null;
+  fotoPerfilUrl?: string | null;
 };
 
-function aEntidad(row: UsuarioRow): Usuario {
-  return new Usuario(
-    row.id,
-    row.nombre,
-    row.correo,
-    row.telefono,
-    row.contrasena,
-    row.rol as RolUsuario,
-    row.activo !== false,
+function aEntidad(row: UsuarioRow): UsuarioConFoto {
+  return Object.assign(
+    new Usuario(
+      row.id,
+      row.nombre,
+      row.correo,
+      row.telefono,
+      row.contrasena,
+      row.rol as RolUsuario,
+      row.activo !== false,
+    ),
+    { fotoPerfilUrl: row.fotoPerfilUrl ?? null },
   );
 }
 
@@ -33,7 +42,7 @@ function aEntidad(row: UsuarioRow): Usuario {
 export class UsuariosService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async crearUsuario(dto: CrearUsuarioDto): Promise<Usuario> {
+  async crearUsuario(dto: CrearUsuarioDto): Promise<UsuarioConFoto> {
     const usuarioExistente = await this.prisma.usuario.findUnique({
       where: { correo: dto.correo },
     });
@@ -57,7 +66,7 @@ export class UsuariosService {
     return aEntidad(nuevoUsuario);
   }
 
-  async buscarPorCorreo(correo: string): Promise<Usuario | null> {
+  async buscarPorCorreo(correo: string): Promise<UsuarioConFoto | null> {
     const row = await this.prisma.usuario.findUnique({
       where: { correo },
     });
@@ -65,7 +74,7 @@ export class UsuariosService {
     return row ? aEntidad(row) : null;
   }
 
-  async buscarPorId(id: string): Promise<Usuario> {
+  async buscarPorId(id: string): Promise<UsuarioConFoto> {
     const row = await this.prisma.usuario.findUnique({
       where: { id },
     });
@@ -91,7 +100,7 @@ export class UsuariosService {
     id: string,
     dto: ActualizarUsuarioDto,
     solicitanteId: string,
-  ): Promise<Usuario> {
+  ): Promise<UsuarioConFoto> {
     const actual = await this.buscarPorId(id);
 
     if (dto.correo && dto.correo !== actual.correo) {
@@ -130,7 +139,11 @@ export class UsuariosService {
     return aEntidad(row);
   }
 
-  async cambiarEstado(id: string, activo: boolean, solicitanteId: string): Promise<Usuario> {
+  async cambiarEstado(
+    id: string,
+    activo: boolean,
+    solicitanteId: string,
+  ): Promise<UsuarioConFoto> {
     const actual = await this.buscarPorId(id);
 
     if (!activo) {
@@ -154,7 +167,7 @@ export class UsuariosService {
 
   async listarUsuarios(
     filtros: { busqueda?: string; rol?: RolUsuario; activo?: boolean } = {},
-  ): Promise<Omit<Usuario, 'contrasena'>[]> {
+  ): Promise<UsuarioPublico[]> {
     const where: Record<string, unknown> = {};
     if (filtros.rol) where.rol = filtros.rol;
     if (filtros.activo !== undefined) where.activo = filtros.activo;
@@ -168,6 +181,7 @@ export class UsuariosService {
         telefono: true,
         rol: true,
         activo: true,
+        fotoPerfilUrl: true,
       },
       orderBy: { nombre: 'asc' },
     });
@@ -190,6 +204,7 @@ export class UsuariosService {
         telefono: r.telefono,
         rol: r.rol as RolUsuario,
         activo: r.activo !== false,
+        fotoPerfilUrl: r.fotoPerfilUrl ?? null,
       }));
   }
 

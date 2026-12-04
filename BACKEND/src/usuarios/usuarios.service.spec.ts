@@ -55,19 +55,48 @@ describe('UsuariosService', () => {
 
   it('lista usuarios sin contraseña filtrando por rol y texto de búsqueda', async () => {
     mockPrisma.usuario.findMany.mockResolvedValue([
-      { id: 'u1', nombre: 'Ana Cliente', correo: 'ana@correo.com', telefono: '555-1111', rol: RolUsuario.CLIENTE },
-      { id: 'u2', nombre: 'Luis Admin', correo: 'luis@correo.com', telefono: '555-2222', rol: RolUsuario.ADMIN },
+      {
+        id: 'u1',
+        nombre: 'Ana Cliente',
+        correo: 'ana@correo.com',
+        telefono: '555-1111',
+        rol: RolUsuario.CLIENTE,
+        fotoPerfilUrl: 'https://cdn.ejemplo.com/ana.jpg',
+      },
+      {
+        id: 'u2',
+        nombre: 'Luis Admin',
+        correo: 'luis@correo.com',
+        telefono: '555-2222',
+        rol: RolUsuario.ADMIN,
+        fotoPerfilUrl: null,
+      },
     ]);
 
     const filtrados = await usuariosService.listarUsuarios({ busqueda: 'ana' });
     expect(filtrados).toEqual([
-      { id: 'u1', nombre: 'Ana Cliente', correo: 'ana@correo.com', telefono: '555-1111', rol: RolUsuario.CLIENTE, activo: true },
+      {
+        id: 'u1',
+        nombre: 'Ana Cliente',
+        correo: 'ana@correo.com',
+        telefono: '555-1111',
+        rol: RolUsuario.CLIENTE,
+        activo: true,
+        fotoPerfilUrl: 'https://cdn.ejemplo.com/ana.jpg',
+      },
     ]);
-    expect(mockPrisma.usuario.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        select: { id: true, nombre: true, correo: true, telefono: true, rol: true, activo: true },
-      }),
-    );
+    const selectArgs = mockPrisma.usuario.findMany.mock.calls[0][0].select;
+    expect(selectArgs).toEqual({
+      id: true,
+      nombre: true,
+      correo: true,
+      telefono: true,
+      rol: true,
+      activo: true,
+      fotoPerfilUrl: true,
+    });
+    expect(selectArgs).not.toHaveProperty('contrasena');
+    expect(selectArgs).not.toHaveProperty('fotoPerfilPublicId');
   });
 
   describe('edición y desactivación', () => {
@@ -139,6 +168,31 @@ describe('UsuariosService', () => {
         where: { id: 'cli-1' },
         data: { activo: false },
       });
+    });
+
+    it('expone fotoPerfilUrl como string | null sin filtrar fotoPerfilPublicId en consultas y mutaciones', async () => {
+      const filaConFoto = {
+        ...cliente,
+        fotoPerfilUrl: 'https://cdn.ejemplo.com/cli.jpg',
+        fotoPerfilPublicId: 'casa-norte/perfiles/cli-secret',
+      };
+      mockPrisma.usuario.findUnique.mockResolvedValue(filaConFoto);
+      mockPrisma.usuario.update.mockResolvedValue({
+        ...filaConFoto,
+        nombre: 'Cliente Editado',
+      });
+
+      const encontrado = await usuariosService.buscarPorId('cli-1');
+      expect(encontrado.fotoPerfilUrl).toBe('https://cdn.ejemplo.com/cli.jpg');
+      expect(encontrado).not.toHaveProperty('fotoPerfilPublicId');
+
+      const actualizado = await usuariosService.actualizarUsuario(
+        'cli-1',
+        { nombre: 'Cliente Editado' },
+        'adm-1',
+      );
+      expect(actualizado.fotoPerfilUrl).toBe('https://cdn.ejemplo.com/cli.jpg');
+      expect(actualizado).not.toHaveProperty('fotoPerfilPublicId');
     });
   });
 });

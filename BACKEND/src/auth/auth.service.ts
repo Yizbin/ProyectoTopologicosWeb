@@ -1,11 +1,14 @@
 import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
-import { UsuariosService } from '../usuarios/usuarios.service.js';
+import {
+  UsuariosService,
+  type UsuarioConFoto,
+} from '../usuarios/usuarios.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { JwtPayload } from './strategies/jwt.strategy.js';
-import { Usuario, RolUsuario } from '../dominio/entidades/usuario.entity.js';
+import { RolUsuario } from '../dominio/entidades/usuario.entity.js';
 import type { LoginResponse } from '../shared/api-contracts.js';
 
 export type { LoginResponse } from '../shared/api-contracts.js';
@@ -17,7 +20,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async validarCredenciales(correo: string, contrasena: string): Promise<Usuario> {
+  async validarCredenciales(correo: string, contrasena: string): Promise<UsuarioConFoto> {
     const usuario = await this.usuariosService.buscarPorCorreo(correo);
     if (!usuario) {
       throw new UnauthorizedException('Credenciales inválidas: correo o contraseña incorrectos.');
@@ -56,6 +59,7 @@ export class AuthService {
         nombre: usuario.nombre,
         correo: usuario.correo,
         rol: usuario.rol,
+        fotoPerfilUrl: usuario.fotoPerfilUrl ?? null,
       },
     };
   }
@@ -82,6 +86,7 @@ export class AuthService {
       nombre: usuario.nombre,
       correo: usuario.correo,
       rol: usuario.rol,
+      fotoPerfilUrl: usuario.fotoPerfilUrl ?? null,
     },
   };
 }

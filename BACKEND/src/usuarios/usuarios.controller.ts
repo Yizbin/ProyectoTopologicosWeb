@@ -10,7 +10,10 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { UsuariosService } from './usuarios.service.js';
+import {
+  UsuariosService,
+  type UsuarioPublico,
+} from './usuarios.service.js';
 import { CrearUsuarioDto } from './dto/crear-usuario.dto.js';
 import { ListarUsuariosQueryDto } from './dto/listar-usuarios-query.dto.js';
 import { ActualizarUsuarioDto } from './dto/actualizar-usuario.dto.js';
@@ -22,11 +25,18 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { RolUsuario, Usuario } from '../dominio/entidades/usuario.entity.js';
 
-type UsuarioPublico = Omit<Usuario, 'contrasena'>;
-
-function sinContrasena(usuario: Usuario): UsuarioPublico {
-  const { contrasena: _omitida, ...resto } = usuario;
-  return resto;
+function sinContrasena(
+  usuario: Usuario & { fotoPerfilUrl?: string | null },
+): UsuarioPublico {
+  return {
+    id: usuario.id,
+    nombre: usuario.nombre,
+    correo: usuario.correo,
+    telefono: usuario.telefono,
+    rol: usuario.rol,
+    activo: usuario.activo !== false,
+    fotoPerfilUrl: usuario.fotoPerfilUrl ?? null,
+  };
 }
 
 @ApiTags('Usuarios')

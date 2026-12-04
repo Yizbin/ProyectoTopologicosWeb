@@ -1,6 +1,41 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useSession } from '../features/auth/SessionProvider';
+
+function NavUserAvatar({
+  nombre,
+  fotoPerfilUrl,
+}: {
+  nombre: string;
+  fotoPerfilUrl?: string | null;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [fotoPerfilUrl]);
+
+  const url = fotoPerfilUrl?.trim();
+  if (url && !imgError) {
+    return (
+      <img
+        src={url}
+        alt={`Foto de perfil de ${nombre}`}
+        onError={() => setImgError(true)}
+        className="h-7 w-7 shrink-0 rounded-full border border-stone-200 object-cover"
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e4e9e0] text-xs font-bold text-[#526e5c]"
+    >
+      {nombre.trim().slice(0, 1).toUpperCase() || '?'}
+    </span>
+  );
+}
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useSession();
@@ -57,9 +92,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                           {user ? (
                             <>
                               <div className="flex items-center gap-2.5 rounded-full border border-stone-200 bg-white px-3 py-1.5">
-                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e4e9e0] text-xs font-bold text-[#526e5c]">
-                                  {user.nombre.slice(0, 1).toUpperCase()}
-                                </span>
+                                <NavUserAvatar
+                                  nombre={user.nombre}
+                                  fotoPerfilUrl={user.fotoPerfilUrl}
+                                />
                                   <span className="text-xs font-semibold text-stone-800">
                                     {user.nombre}
                                   </span>
@@ -148,10 +184,16 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                                 >
                                   Mis Reservaciones
                                 </Link>
-                                <div className="mt-1 flex items-center justify-between border-t border-stone-100 pt-3">
-                                  <span className="text-xs font-semibold text-stone-600">
-                                    Sesión: {user.nombre}
-                                  </span>
+                                <div className="mt-1 flex items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                                  <div className="flex min-w-0 items-center gap-2">
+                                    <NavUserAvatar
+                                      nombre={user.nombre}
+                                      fotoPerfilUrl={user.fotoPerfilUrl}
+                                    />
+                                    <span className="truncate text-xs font-semibold text-stone-600">
+                                      Sesión: {user.nombre}
+                                    </span>
+                                  </div>
                                   <button
                                     type="button"
                                     onClick={handleLogout}

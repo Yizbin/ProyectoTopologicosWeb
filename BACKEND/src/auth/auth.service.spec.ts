@@ -48,7 +48,10 @@ describe('AuthService', () => {
       nombre: 'Juan Pérez',
       correo: 'juan@correo.com',
       rol: RolUsuario.CLIENTE,
+      fotoPerfilUrl: null,
     });
+    expect(resultado.usuario).not.toHaveProperty('contrasena');
+    expect(resultado.usuario).not.toHaveProperty('fotoPerfilPublicId');
     expect(mockJwtService.signAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         sub: 'user-1',
@@ -112,7 +115,46 @@ describe('AuthService', () => {
 
     expect(resultado.access_token).toBe('mocked_jwt_token_123');
     expect(resultado.usuario.correo).toBe('ana@correo.com');
+    expect(resultado.usuario.fotoPerfilUrl).toBeNull();
+    expect(resultado.usuario).not.toHaveProperty('contrasena');
+    expect(resultado.usuario).not.toHaveProperty('fotoPerfilPublicId');
     expect(mockUsuariosService.crearUsuario).toHaveBeenCalled();
+  });
+
+  it('debe incluir fotoPerfilUrl en login sin exponer contraseña ni fotoPerfilPublicId', async () => {
+    const rawPassword = 'password123';
+    const hashedPassword = await bcrypt.hash(rawPassword, 10);
+    const usuarioConFoto = Object.assign(
+      new Usuario(
+        'user-foto',
+        'Laura Foto',
+        'laura@correo.com',
+        '644-100-0105',
+        hashedPassword,
+        RolUsuario.CLIENTE,
+      ),
+      {
+        fotoPerfilUrl: 'https://cdn.ejemplo.com/perfiles/laura.jpg',
+        fotoPerfilPublicId: 'casa-norte/perfiles/secret-id',
+      },
+    );
+
+    mockUsuariosService.buscarPorCorreo.mockResolvedValue(usuarioConFoto);
+
+    const resultado = await authService.login({
+      correo: 'laura@correo.com',
+      contrasena: rawPassword,
+    });
+
+    expect(resultado.usuario).toEqual({
+      id: 'user-foto',
+      nombre: 'Laura Foto',
+      correo: 'laura@correo.com',
+      rol: RolUsuario.CLIENTE,
+      fotoPerfilUrl: 'https://cdn.ejemplo.com/perfiles/laura.jpg',
+    });
+    expect(resultado.usuario).not.toHaveProperty('contrasena');
+    expect(resultado.usuario).not.toHaveProperty('fotoPerfilPublicId');
   });
 
   it('debe rechazar el login con ForbiddenException cuando el usuario está desactivado (activo === false)', async () => {

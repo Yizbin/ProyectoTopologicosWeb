@@ -157,4 +157,23 @@ describe('UsuarioDetailPageComponent', () => {
     expect(comp.estaActivo()).toBe(false);
     expect(host.textContent).toContain('Inactivo');
   });
+
+  it('muestra la foto de perfil en el encabezado cuando el usuario tiene fotoPerfilUrl', () => {
+    const fixture = TestBed.createComponent(UsuarioDetailPageComponent);
+    fixture.detectChanges();
+
+    const comp = fixture.componentInstance;
+    comp.usuario.set({
+      ...mockUsuario,
+      fotoPerfilUrl: 'https://cdn.ejemplo.com/laura.jpg',
+    });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const avatarImg = host.querySelector('app-user-avatar img');
+    expect(avatarImg).toBeTruthy();
+    expect(avatarImg!.getAttribute('src')).toBe(
+      'https://cdn.ejemplo.com/laura.jpg',
+    );
+  });
 });

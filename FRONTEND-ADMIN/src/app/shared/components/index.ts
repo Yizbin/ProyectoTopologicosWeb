@@ -17,3 +17,7 @@ export {
 export {
   StatusBadgeComponent,
 } from './status-badge/status-badge.component';
+export {
+  UserAvatarComponent,
+  type UserAvatarSize,
+} from './user-avatar/user-avatar.component';

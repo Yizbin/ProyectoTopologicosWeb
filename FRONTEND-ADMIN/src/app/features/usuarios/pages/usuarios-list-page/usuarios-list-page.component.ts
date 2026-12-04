@@ -16,6 +16,7 @@ import {
   DomainErrorAlertComponent,
   PaginationComponent,
   StatusBadgeComponent,
+  UserAvatarComponent,
 } from '../../../../shared/components';
 
 type FiltroEstado = '' | 'activos' | 'inactivos';
@@ -32,6 +33,7 @@ import { UsuariosAdminService } from '../../services/usuarios-admin.service';
     DomainErrorAlertComponent,
     PaginationComponent,
     StatusBadgeComponent,
+    UserAvatarComponent,
   ],
   templateUrl: './usuarios-list-page.component.html',
 })
