@@ -1,0 +1,25 @@
+# Dependencias y build web
+node_modules/
+dist/
+
+# Variables de entorno locales
+.env
+.env.local
+.env.*
+!.env.example
+
+# Firmas, secretos y binarios Android
+*.keystore
+*.jks
+keystore.properties
+local.properties
+*.apk
+*.aab
+
+# Artefactos locales de Gradle / Android Studio
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/.cxx/
+android/local.properties
