@@ -20,7 +20,9 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
   const [cameraOpen, setCameraOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [error, setError] = useState("");
-  const [errorField, setErrorField] = useState<"name" | "phone" | null>(null);
+  const [errorField, setErrorField] = useState<
+    "name" | "email" | "phone" | null
+  >(null);
   const navigate = useNavigate();
   const changed =
     draft.name !== profile.name ||
@@ -44,9 +46,19 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
       setError("Escribe tu nombre completo.");
       return;
     }
-    if (!/^[+\d\s()-]+$/.test(phone) || phone.replace(/\D/g, "").length < 10) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErrorField("email");
+      setError("Escribe un correo electrónico válido.");
+      return;
+    }
+    const phoneDigits = phone.replace(/\D/g, "").length;
+    if (
+      !/^[+\d\s()-]+$/.test(phone) ||
+      phoneDigits < 10 ||
+      phoneDigits > 15
+    ) {
       setErrorField("phone");
-      setError("Escribe un teléfono válido con al menos 10 dígitos.");
+      setError("Escribe un teléfono válido de entre 10 y 15 dígitos.");
       return;
     }
     setSaving(true);
@@ -115,6 +127,7 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
               value={draft.name}
               onChange={(event) => {
                 setError("");
+                setErrorField(null);
                 setDraft((current) => ({
                   ...current,
                   name: event.target.value,
@@ -131,12 +144,20 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
               required
               maxLength={254}
               value={draft.email}
-              onChange={(event) =>
+              aria-describedby={
+                error && errorField === "email" ? "profile-error" : undefined
+              }
+              aria-invalid={
+                (Boolean(error) && errorField === "email") || undefined
+              }
+              onChange={(event) => {
+                setError("");
+                setErrorField(null);
                 setDraft((current) => ({
                   ...current,
                   email: event.target.value,
-                }))
-              }
+                }));
+              }}
             />
           </label>
           <label>
@@ -157,6 +178,7 @@ export function EditProfilePage({ profile, onSave }: EditProfilePageProps) {
               }
               onChange={(event) => {
                 setError("");
+                setErrorField(null);
                 setDraft((current) => ({
                   ...current,
                   phone: event.target.value,

@@ -97,8 +97,8 @@ export function ProfilePage({
         </p>
       )}
       <Notice>
-        Tu sesión se conserva durante esta pestaña. Usa Cerrar sesión cuando
-        termines.
+        Tu sesión se mantiene iniciada en este dispositivo. Usa Cerrar sesión
+        cuando termines.
       </Notice>
     </>
   );

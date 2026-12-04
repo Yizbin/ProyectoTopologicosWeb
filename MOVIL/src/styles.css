@@ -519,25 +519,6 @@ input::placeholder {
   background: #e4e9e0;
 }
 
-.demo-controls {
-  margin-top: 26px;
-  border-top: 1px solid #dedfd6;
-  padding-top: 18px;
-}
-
-.demo-controls summary {
-  font-size: 12px;
-  color: #677169;
-  cursor: pointer;
-  padding: 10px 0;
-  min-height: 44px;
-}
-
-.demo-controls .stack {
-  margin-top: 14px;
-  gap: 12px;
-}
-
 .error-panel {
   border: 1px solid #dfc6bd;
   border-radius: 14px;

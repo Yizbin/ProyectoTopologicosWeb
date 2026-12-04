@@ -13,7 +13,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -33,11 +39,15 @@ export class PerfilController {
   constructor(private readonly perfil: PerfilService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Obtener perfil del cliente autenticado' })
   obtener(@CurrentUser() user: { id: string }) {
     return this.perfil.obtener(user.id);
   }
 
   @Patch()
+  @ApiOperation({
+    summary: 'Actualizar datos personales del perfil del cliente',
+  })
   actualizar(
     @CurrentUser() user: { id: string },
     @Body() dto: ActualizarPerfilDto,
@@ -46,6 +56,9 @@ export class PerfilController {
   }
 
   @Put('foto')
+  @ApiOperation({
+    summary: 'Subir o reemplazar la foto de perfil del cliente',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -78,6 +91,7 @@ export class PerfilController {
   }
 
   @Delete('foto')
+  @ApiOperation({ summary: 'Eliminar la foto de perfil del cliente' })
   quitarFoto(@CurrentUser() user: { id: string }) {
     return this.perfil.quitarFoto(user.id);
   }

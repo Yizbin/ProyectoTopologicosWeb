@@ -10,6 +10,20 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+export function formatErrorMessage(raw: unknown, fallback: string): string {
+  if (Array.isArray(raw)) {
+    const joined = raw
+      .map((item) => String(item).trim())
+      .filter(Boolean)
+      .join(". ");
+    return joined || fallback;
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    return raw.trim();
+  }
+  return fallback;
+}
 export async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -45,13 +59,18 @@ export async function request<T>(
       setSessionToken(null);
       window.dispatchEvent(
         new CustomEvent("session-expired", {
-          detail:
-            payload?.message || "Tu sesión expiró. Inicia sesión nuevamente.",
+          detail: formatErrorMessage(
+            payload?.message,
+            "Tu sesión expiró. Inicia sesión nuevamente.",
+          ),
         }),
       );
     }
     throw new ApiError(
-      payload?.message || "No se pudo completar la operación.",
+      formatErrorMessage(
+        payload?.message,
+        "No se pudo completar la operación.",
+      ),
       response.status,
     );
   }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import {
   IonModal,
   IonHeader,
@@ -8,8 +8,8 @@ import {
   IonButton,
   IonContent,
 } from "@ionic/react";
-import { cameraOutline, personOutline } from "ionicons/icons";
-import { takeProfilePhoto } from "../services/camera";
+import { cameraOutline, imagesOutline, personOutline } from "ionicons/icons";
+import { readProfilePhotoBlob, takeProfilePhoto } from "../services/camera";
 import { Icon } from "./Icon";
 interface PhotoCaptureModalProps {
   isOpen: boolean;
@@ -24,6 +24,7 @@ export function PhotoCaptureModal({
   const [photo, setPhoto] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   async function capture() {
     setBusy(true);
     setError("");
@@ -33,6 +34,25 @@ export function PhotoCaptureModal({
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "No se pudo abrir la cámara.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function handleFileSelection(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      const dataUrl = await readProfilePhotoBlob(file);
+      setPhoto(dataUrl);
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "No se pudo leer la imagen seleccionada.",
       );
     } finally {
       setBusy(false);
@@ -104,6 +124,21 @@ export function PhotoCaptureModal({
               : photo
                 ? "Volver a tomar"
                 : "Tomar foto"}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={handleFileSelection}
+          />
+          <button
+            className="button secondary"
+            type="button"
+            disabled={busy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Icon icon={imagesOutline} /> Elegir imagen del dispositivo
           </button>
           <button
             className="button secondary"

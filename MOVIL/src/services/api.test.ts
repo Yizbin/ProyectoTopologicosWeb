@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const storage = new Map<string, string>();
 let browser: EventTarget & {
-  sessionStorage: {
+  localStorage: {
     getItem: (key: string) => string | null;
     setItem: (key: string, value: string) => void;
     removeItem: (key: string) => void;
@@ -13,7 +13,7 @@ beforeEach(() => {
   vi.resetModules();
   storage.clear();
   browser = Object.assign(new EventTarget(), {
-    sessionStorage: {
+    localStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => {
         storage.set(key, value);
@@ -31,7 +31,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("Sesión móvil durante la pestaña y errores de guardado", () => {
+describe("Sesión persistente en dispositivo y manejo de errores API", () => {
   it("recupera el token tras recargar los módulos y permite cargar el perfil", async () => {
     const session = await import("./session");
     session.setSessionToken("sesion-de-prueba");
@@ -123,11 +123,40 @@ describe("Sesión móvil durante la pestaña y errores de guardado", () => {
     await expect(request("/perfil")).rejects.toThrow("No se pudo conectar");
     expect((await import("./session")).getSessionToken()).toBe("sesion");
   });
-  it("cerrar sesión la elimina también del almacenamiento de la pestaña", async () => {
+  it("cerrar sesión la elimina también del almacenamiento persistente", async () => {
     const { setSessionToken } = await import("./session");
     setSessionToken("sesion");
     setSessionToken(null);
     vi.resetModules();
     expect((await import("./session")).getSessionToken()).toBeNull();
+    expect(storage.size).toBe(0);
+  });
+  it("normaliza arreglos de validación HTTP 400 a un mensaje legible", async () => {
+    const { ApiError, request, setSessionToken } = await import("./api");
+    setSessionToken("sesion");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        Response.json(
+          {
+            message: [
+              "El correo no es válido",
+              "El teléfono debe tener entre 10 y 15 dígitos",
+            ],
+            statusCode: 400,
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+    await expect(
+      request("/perfil", { method: "PATCH", body: JSON.stringify({}) }),
+    ).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof ApiError &&
+        err.status === 400 &&
+        err.message ===
+          "El correo no es válido. El teléfono debe tener entre 10 y 15 dígitos",
+    );
   });
 });

@@ -1,6 +1,28 @@
 import { Capacitor } from "@capacitor/core";
 import { Camera } from "@capacitor/camera";
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024;
+
+export async function readProfilePhotoBlob(blob: Blob): Promise<string> {
+  if (
+    !ALLOWED_IMAGE_TYPES.has(blob.type) ||
+    blob.size > MAX_PROFILE_PHOTO_BYTES
+  ) {
+    throw new Error("Usa una imagen JPEG, PNG o WebP de hasta 5 MB.");
+  }
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("No se pudo preparar la foto."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function takeProfilePhoto(): Promise<string | null> {
   try {
     if (Capacitor.isNativePlatform()) {
@@ -26,21 +48,19 @@ export async function takeProfilePhoto(): Promise<string | null> {
         "No se pudo leer la foto. Conserva la actual o inténtalo de nuevo.",
       );
     const blob = await (await fetch(photo.webPath)).blob();
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(blob.type) ||
-      blob.size > 5 * 1024 * 1024
-    ) {
-      throw new Error("Usa una imagen JPEG, PNG o WebP de hasta 5 MB.");
-    }
-    return await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("No se pudo preparar la foto."));
-      reader.readAsDataURL(blob);
-    });
+    return await readProfilePhotoBlob(blob);
   } catch (error) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? String((error as { code?: unknown }).code ?? "")
+        : "";
     const message = error instanceof Error ? error.message : String(error);
-    if (/cancel|user closed/i.test(message)) return null;
+    if (
+      /cancel|user closed/i.test(message) ||
+      code === "OS-PLUG-CAMR-0006"
+    ) {
+      return null;
+    }
     if (error instanceof Error && /Permiso|No se pudo|Usa una/.test(message))
       throw error;
     throw new Error(
