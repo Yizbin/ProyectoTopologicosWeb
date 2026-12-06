@@ -1,7 +1,5 @@
 # Casa Norte — Sistema de Reservas y Agenda
 
-Para publicar la web, consulta la [guía de despliegue en Railway](RAILWAY.md).
-
 Plataforma web integral para consulta de espacios, disponibilidad en tiempo real, reservaciones, pagos y operación administrativa, estructurada como un **monorepo con tres aplicaciones independientes**:
 
 - **`BACKEND/`** — API REST en **NestJS + Prisma 7 + MySQL** 
